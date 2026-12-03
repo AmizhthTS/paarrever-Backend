@@ -186,7 +186,7 @@ public class AWSUtil {
 
 	private String getBucketName(String type) {
 		String bucketName = "";
-		if (type.equalsIgnoreCase("category")) {
+		if (type.equalsIgnoreCase("profile")) {
 			bucketName = awsConfigUtil.getCategoryBucket();
 		} else {
 			bucketName = awsConfigUtil.getProfileBucket();

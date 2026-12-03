@@ -15,6 +15,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.paarr.dto.ApiResponse;
 import com.paarr.dto.ResponseDTO;
 import com.paarr.entity.ErrorLogModel;
 import com.paarr.repository.ErrorLogRepository;
@@ -117,5 +118,27 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 		return entity;
 	}
+	 @ExceptionHandler(CategoryInUseException.class)
+	    public ResponseEntity<ApiResponse<Void>> handleCategoryInUse(
+	            CategoryInUseException ex) {
+
+	        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+	                new ApiResponse<>(
+	                        false,
+	                        409,
+	                        ex.getMessage(),
+	                        null));
+	    }
+	 @ExceptionHandler(IllegalArgumentException.class)
+	    public ResponseEntity<ApiResponse<Void>> handleBadRequest(
+	            IllegalArgumentException ex) {
+
+	        return ResponseEntity.badRequest().body(
+	                new ApiResponse<>(
+	                        false,
+	                        400,
+	                        ex.getMessage(),
+	                        null));
+	    }
 
 }

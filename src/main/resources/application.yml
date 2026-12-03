@@ -22,10 +22,10 @@ spring:
   datasource:
     driver-class-name: org.postgresql.Driver
     username: postgres
-    password: Thamizh123
+    password: 12345678
    
     #url: jdbc:postgresql://192.168.0.2:5432/postgres?currentSchema=paarr_dev
-    url: jdbc:postgresql://database-1.cf4us8uiwbce.ap-south-1.rds.amazonaws.com:5432/postgres?currentSchema=staging_paarrever
+    url: jdbc:postgresql://paarr-postgres:5432/postgres?currentSchema=public
   jpa:
     generate-ddl: true
     hibernate:

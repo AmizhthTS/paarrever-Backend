@@ -26,37 +26,125 @@ public class SecurityConfig {
 		this.jwtAuthFilter = jwtAuthFilter;
 	}
 
-	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http.csrf(csrf -> csrf.disable()).cors(cors -> {
-		})
 
-				.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.requestMatchers("/auth/**").permitAll()
+@Bean
+public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-						.requestMatchers("/category/**", "/contact/**", "/subcategory/**", "/store/**",
-								"/newsletter/**", "/category/home/list","/feedback/**")
-						.permitAll().anyRequest().authenticated())
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+    http
+        .csrf(csrf -> csrf.disable())
+        .cors(cors -> {})
+        .authorizeHttpRequests(auth -> auth
 
-		http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-		return http.build();
-	}
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-	@Bean
-	public CorsConfigurationSource corsConfigurationSource() {
-		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOriginPatterns(List.of("http://localhost:3000", "https://paarrever.amizhth.com/")); // your
-																													// frontend
-																													// origin
-		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-		configuration.setAllowCredentials(true); // only if you send cookies/tokens in headers
+            // Authentication APIs
+            .requestMatchers("/auth/**").permitAll()
 
-		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-		source.registerCorsConfiguration("/**", configuration);
-		return source;
-	}
+            // Public GET APIs
+            .requestMatchers(
+                HttpMethod.GET,
+                "/api/v1/cms/retail-slides",
+                "/api/v1/cms/retail-slides/**",
+                "/api/v1/cms/hypermarket-offers",
+                "/api/v1/cms/events",
+                "/api/v1/hypermarket/departments",
+                "/api/v1/hypermarket/categories",
+                "/api/v1/hypermarket/categories/**",
+                "/api/v1/hypermarket/departments/**"
+            ).permitAll()
+
+            // Public leasing enquiry submission
+            .requestMatchers(
+                HttpMethod.POST,
+                "/api/v1/leasing/enquiries"
+            ).permitAll()
+
+            // ADMIN and MANAGER - CMS management
+            .requestMatchers(
+                "/api/v1/cms/retail-slides",
+                "/api/v1/cms/retail-slides/**",
+                "/api/v1/cms/hypermarket-offers",
+                "/api/v1/cms/hypermarket-offers/**",
+                "/api/v1/cms/events",
+                "/api/v1/cms/events/**",
+                "/api/v1/hypermarket/categories",
+                "/api/v1/hypermarket/categories/**",
+                "/api/v1/hypermarket/departments",
+                "/api/v1/hypermarket/departments/**"
+            ).hasAnyRole("ADMIN", "MANAGER")
+
+            // ADMIN and VENDOR - Media upload
+            .requestMatchers("/api/v1/media/upload")
+            .hasAnyRole("ADMIN", "VENDOR")
+
+            // ADMIN - Leasing management
+            .requestMatchers(
+                "/api/v1/admin/leasing/enquiries",
+                "/api/v1/admin/leasing/enquiries/**"
+            ).hasRole("ADMIN")
+
+            // Existing public APIs
+            .requestMatchers(
+                "/category/**",
+                "/contact/**",
+                "/subcategory/**",
+                "/store/**",
+                "/newsletter/**",
+                "/category/home/list",
+                "/feedback/**"
+            )
+            .permitAll()
+            .requestMatchers("/error").permitAll()
+            .anyRequest().authenticated()
+        )
+
+        .sessionManagement(session ->
+            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        );
+
+    http.addFilterBefore(
+        jwtAuthFilter,
+        UsernamePasswordAuthenticationFilter.class
+    );
+
+    return http.build();
+}
+
+
+
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+
+    CorsConfiguration configuration = new CorsConfiguration();
+
+    configuration.setAllowedOrigins(List.of(
+    	    "http://localhost:3000",
+    	    "https://paarrever.amizhth.com",
+    	    "https://www.paarrretail.com",
+    	    "https://paarrretail.com"
+    	));
+
+    configuration.setAllowedMethods(List.of(
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "PATCH",
+        "OPTIONS"
+    ));
+
+    configuration.setAllowedHeaders(List.of("*"));
+
+    configuration.setAllowCredentials(true);
+
+    UrlBasedCorsConfigurationSource source =
+        new UrlBasedCorsConfigurationSource();
+
+    source.registerCorsConfiguration("/**", configuration);
+
+    return source;
+}
+
 
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {

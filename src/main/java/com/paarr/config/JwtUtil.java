@@ -11,7 +11,7 @@ import java.util.Date;
 public class JwtUtil {
 
     private final String SECRET = "THIS_IS_A_VERY_SECRET_KEY_CHANGE_ME_1234567890"; // must be at least 32 chars
-    private final long EXPIRATION = 1000 * 60 * 60; // 1 hour
+    private final long EXPIRATION = 1000 * 60 * 60 * 24; // 1 day
 
     private Key getSignKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes());

@@ -22,7 +22,7 @@ public class UserModel {
 	    private String password; // BCrypt hashed
 
 	    @Column
-	    private String role = "USER"; // default role
+	    private String role; // default role
 	
 
 }
