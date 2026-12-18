@@ -56,7 +56,8 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Excepti
             // Public leasing enquiry submission
             .requestMatchers(
                 HttpMethod.POST,
-                "/api/v1/leasing/enquiries"
+                "/api/v1/leasing/enquiries",
+                "/api/v1/contact/enquiries"
             ).permitAll()
 
             // ADMIN and MANAGER - CMS management
@@ -76,6 +77,12 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Excepti
             // ADMIN and VENDOR - Media upload
             .requestMatchers("/api/v1/media/upload")
             .hasAnyRole("ADMIN", "VENDOR")
+
+            // ADMIN - Contact enquiry management
+            .requestMatchers(
+                "/api/v1/admin/contact/enquiries",
+                "/api/v1/admin/contact/enquiries/**"
+            ).hasRole("ADMIN")
 
             // ADMIN - Leasing management
             .requestMatchers(

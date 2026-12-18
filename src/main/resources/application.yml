@@ -23,8 +23,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: postgres
     password: 12345678
-   
-    #url: jdbc:postgresql://192.168.0.2:5432/postgres?currentSchema=paarr_dev
+    #url: jdbc:postgresql://192.168.0.7:5432/postgres?currentSchema=paarr_dev
     url: jdbc:postgresql://paarr-postgres:5432/postgres?currentSchema=public
   jpa:
     generate-ddl: true
